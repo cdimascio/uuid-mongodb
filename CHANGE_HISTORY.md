@@ -1,3 +1,11 @@
+## 3.0.0 (unreleased)
+
+- Return native MongoDB UUIDs. JSON now uses dashed strings by default. Replace global mode and custom toString formats with explicit helpers.
+- Generate v7 and v5 UUIDs, query time ranges, and paginate using native keys.
+- Parse all four formats, reject empty IDs, and convert nested documents with inferred TypeScript types.
+- Decode legacy subtype 3 values with an explicit representation through uuid-mongodb/migration.
+- Require Node.js 22.13+ and a MongoDB driver peer (6.9+ in 6.x or 7.x). See the README for upgrade steps.
+
 ##  (2024-09-23)
 
 * upgrades uuid ([bff772f](https://github.com/cdimascio/uuid-mongodb/commit/bff772f))
