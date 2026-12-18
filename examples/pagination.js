@@ -25,7 +25,7 @@ async function page(cursor = null) {
     .toArray();
 }
 
-try {
+async function showPages() {
   await orders.insertMany(rows);
   const first = await page();
   const next = await page(first.at(-1)._id);
@@ -41,10 +41,8 @@ try {
   });
   assert(count >= 1);
   process.stdout.write(JSON.stringify({ first, next, count }, null, 2) + '\n');
-} finally {
-  try {
-    await orders.deleteMany({ batch });
-  } finally {
-    await client.close();
-  }
 }
+
+await showPages()
+  .finally(() => orders.deleteMany({ batch }))
+  .finally(() => client.close());
