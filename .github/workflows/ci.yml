@@ -9,12 +9,14 @@ jobs:
       matrix:
         node: [22, 24, 26]
         driver: ['6.9.0', '7']
+        server: ['8', '9.0']
     services:
       mongodb:
-        image: mongo:8
+        image: mongo:${{ matrix.server }}
         ports: ['27017:27017']
     env:
       MONGODB_URI: mongodb://127.0.0.1:27017
+      EXPECTED_MONGODB_SERVER: ${{ matrix.server }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
