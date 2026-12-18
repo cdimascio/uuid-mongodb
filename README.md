@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="#when-to-use-uuid-mongodb">Why uuid-mongodb?</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#nested-documents">Nested documents</a> ·
   <a href="#pagination">Pagination</a> ·
@@ -24,7 +25,7 @@
   <a href="#upgrading-from-v2">Upgrade from v2</a>
 </p>
 
-MongoDB's [native UUID class](https://www.mongodb.com/docs/drivers/node/current/data-formats/bson/) already handles random UUIDs. Use **uuid-mongodb** when you need time-ordered UUIDv7 keys, validation at an API boundary, or a way to convert every UUID in a nested query result.
+Generate a time-ordered UUID, put it in a URL, and turn the URL parameter back into a MongoDB query.
 
 ```js
 import { uuid } from 'uuid-mongodb';
@@ -38,6 +39,24 @@ uuid.timestamp(id);                  // Date encoded in the ID
 ```
 
 > **v3 preview** · These examples target the v3 source tree. Until v3 is published, use `npm ci && npm run build` in this checkout to try them. The npm badge tracks the published release.
+
+## When to use uuid-mongodb
+
+If you just need random IDs, MongoDB's [native UUID class](https://www.mongodb.com/docs/drivers/node/current/data-formats/bson/) already handles generation, storage and conversion to strings. **uuid-mongodb** builds on that same class. It adds helpers for time-based queries, nested API payloads and data written by older drivers.
+
+| Task | MongoDB Node.js driver alone | uuid-mongodb v3 |
+| --- | --- | --- |
+| Generate a random UUID | `new UUID()` | `uuid.v4()` |
+| Store a UUID as BSON subtype 4 | Insert the UUID directly | Same native UUID |
+| Convert a UUID to a string | `id.toString()` | `id.toString()` |
+| Generate a time-ordered UUIDv7 | Supply v7 bytes or text | `uuid.v7()` |
+| Read a UUIDv7 timestamp | Decode the timestamp bytes | `uuid.timestamp(id)` |
+| [Query a UUIDv7 time range](#query-a-uuidv7-time-range) | Construct the boundary IDs | `uuid.between(uuid.v7Min(start), uuid.v7Min(end))` |
+| [Convert nested UUIDs to strings](#nested-documents) | Native UUIDs serialize to JSON automatically | `uuid.stringifyIds(doc)` also converts subtype 4 Binary values in a document copy |
+| Parse selected fields in an API payload | Walk the fields and construct UUIDs | `uuid.parseIds(body, { paths: ['books.*.id'] })` |
+| [Read legacy subtype 3 UUIDs](#reading-legacy-data) | Handle the original writer's byte order | `convert(value, { from: 'javaLegacy' })` |
+| Format UUID text | Dashed or compact hex | Dashed, compact, braces or parentheses |
+| [Type nested conversions](#typescript) | Define the transformed types | Infer them from the input and literal paths |
 
 ## Quick start
 
