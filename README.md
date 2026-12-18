@@ -15,7 +15,8 @@
   <a href="https://github.com/cdimascio/uuid-mongodb/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/cdimascio/uuid-mongodb/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://www.npmjs.com/package/uuid-mongodb"><img alt="Monthly downloads" src="https://img.shields.io/npm/dm/uuid-mongodb?color=007a4d"></a>
   <a href="#quick-start"><img alt="Node.js 22.13+" src="https://img.shields.io/badge/Node.js-22.13%2B-397a34?logo=nodedotjs&amp;logoColor=white"></a>
-  <a href="#quick-start"><img alt="MongoDB driver 6.9+ or 7.x" src="https://img.shields.io/badge/MongoDB-6.9%2B%20%7C%207.x-00684a?logo=mongodb&amp;logoColor=white"></a>
+  <a href="#compatibility"><img alt="MongoDB Server 8 and 9.0" src="https://img.shields.io/badge/MongoDB%20Server-8%20%7C%209.0-00684a?logo=mongodb&amp;logoColor=white"></a>
+  <a href="#compatibility"><img alt="MongoDB Node.js driver 6.9+ or 7.x" src="https://img.shields.io/badge/Node.js%20driver-6.9%2B%20%7C%207.x-116149?logo=mongodb&amp;logoColor=white"></a>
   <a href="#typescript"><img alt="TypeScript declarations included" src="https://img.shields.io/badge/TypeScript-included-3178c6?logo=typescript&amp;logoColor=white"></a>
   <a href="#contributors"><img alt="All Contributors" src="https://img.shields.io/badge/all_contributors-3-orange"></a>
   <a href="https://github.com/cdimascio/uuid-mongodb/blob/master/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-52616b"></a>
@@ -73,7 +74,18 @@ Install the package alongside your MongoDB driver.
 npm install uuid-mongodb@3 mongodb
 ```
 
-Requires Node.js 22.13+ and `mongodb` 6.9+ in the 6.x line or 7.x. CommonJS works too, with `const { uuid } = require('uuid-mongodb')`.
+CommonJS works too, with `const { uuid } = require('uuid-mongodb')`.
+
+### Compatibility
+
+MongoDB Server and the `mongodb` npm package have independent version numbers. For **MongoDB Server 9.0**, use the **7.x Node.js driver**. No change to stored UUIDs is needed.
+
+| Component | Versions |
+| --- | --- |
+| MongoDB Server | Tested on 8 and 9.0 |
+| Node.js driver (`mongodb`) | Requires 6.9+ in the 6.x line or 7.x |
+| Node.js | Requires 22.13+ · CI runs on 22, 24 and 26 |
+| Mongoose (optional) | Examples tested with 9.x |
 
 ## Try the examples
 

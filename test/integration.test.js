@@ -12,6 +12,14 @@ test(
       .db('uuid_examples')
       .collection('page_' + uuid.v4());
     try {
+      const expected = process.env.EXPECTED_MONGODB_SERVER;
+      if (expected) {
+        const { version } = await client.db('admin').command({ buildInfo: 1 });
+        assert(
+          version === expected || version.startsWith(expected + '.'),
+          `Expected MongoDB ${expected}, got ${version}`
+        );
+      }
       const ids = [1, 2, 3, 4].map(uuid.v7Min);
       await collection.insertMany(ids.map(_id => ({ _id })));
       const find = filter =>
