@@ -26,6 +26,9 @@ jobs:
         run: npm install --no-save mongodb@6.9.0
       - run: npm run lint
       - run: npm run coverage
+      - run: node examples/quick-start.js
+      - run: node examples/migration.js
+      - run: node examples/pagination.js
       - run: node examples/mongodb.js
       - run: node examples/mongoose.js
       - name: Smoke test the published layout

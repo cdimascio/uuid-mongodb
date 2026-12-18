@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/cdimascio/uuid-mongodb/master/assets/uuid-mongodb-lr-logo.png" width="380" alt="uuid-mongodb">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/uuid-mongodb-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/uuid-mongodb-lr-logo.png">
+    <img src="https://raw.githubusercontent.com/cdimascio/uuid-mongodb/master/assets/uuid-mongodb-lr-logo.png" width="340" alt="uuid-mongodb">
+  </picture>
 </p>
 
 <h1 align="center">uuid-mongodb</h1>
@@ -10,6 +14,8 @@
   <a href="https://www.npmjs.com/package/uuid-mongodb"><img alt="npm version" src="https://img.shields.io/npm/v/uuid-mongodb?logo=npm&amp;color=cb3837"></a>
   <a href="https://github.com/cdimascio/uuid-mongodb/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/cdimascio/uuid-mongodb/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://www.npmjs.com/package/uuid-mongodb"><img alt="Monthly downloads" src="https://img.shields.io/npm/dm/uuid-mongodb?color=007a4d"></a>
+  <a href="#quick-start"><img alt="Node.js 22.13+" src="https://img.shields.io/badge/Node.js-22.13%2B-397a34?logo=nodedotjs&amp;logoColor=white"></a>
+  <a href="#quick-start"><img alt="MongoDB driver 6.9+ or 7.x" src="https://img.shields.io/badge/MongoDB-6.9%2B%20%7C%207.x-00684a?logo=mongodb&amp;logoColor=white"></a>
   <a href="#typescript"><img alt="TypeScript declarations included" src="https://img.shields.io/badge/TypeScript-included-3178c6?logo=typescript&amp;logoColor=white"></a>
   <a href="#contributors"><img alt="All Contributors" src="https://img.shields.io/badge/all_contributors-3-orange"></a>
   <a href="https://github.com/cdimascio/uuid-mongodb/blob/master/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-52616b"></a>
@@ -18,6 +24,7 @@
 <p align="center">
   <a href="#when-to-use-uuid-mongodb">Why uuid-mongodb?</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#try-the-examples">Examples</a> ·
   <a href="#nested-documents">Nested documents</a> ·
   <a href="#pagination">Pagination</a> ·
   <a href="#mongoose">Mongoose</a> ·
@@ -38,7 +45,7 @@ uuid.equals(id, filter._id);          // true
 uuid.timestamp(id);                  // Date encoded in the ID
 ```
 
-> **v3 preview** · These examples target the v3 source tree. Until v3 is published, use `npm ci && npm run build` in this checkout to try them. The npm badge tracks the published release.
+> **v3 preview** · [Try the examples](#try-the-examples) from this branch before v3 is published. The npm badge tracks the published release.
 
 ## When to use uuid-mongodb
 
@@ -68,7 +75,36 @@ npm install uuid-mongodb@3 mongodb
 
 Requires Node.js 22.13+ and `mongodb` 6.9+ in the 6.x line or 7.x. CommonJS works too, with `const { uuid } = require('uuid-mongodb')`.
 
-### Insert a document and find it by a string ID
+## Try the examples
+
+**No database required for the first two examples.** From a fresh checkout of the v3 branch, install the development dependencies and run the first example.
+
+```sh
+git clone https://github.com/cdimascio/uuid-mongodb.git
+cd uuid-mongodb
+# Before v3 merges, switch to the preview branch
+git switch codex/uuid-mongodb-v3
+npm ci
+npm run example
+```
+
+Look for `"storedType": "UUID"` in the output. The example turns a compact book ID into a native BSON UUID, then returns a dashed string in the API response. Each command builds the local code automatically.
+
+| Command | What you'll see | Server |
+| --- | --- | --- |
+| [`npm run example`](examples/quick-start.js) | UUIDv7 timestamps, deterministic v5 IDs, four text formats and nested JSON | None |
+| [`npm run example:migration`](examples/migration.js) | Three different legacy byte orders decoded to the same UUID | None |
+| [`npm run example:mongodb`](examples/mongodb.js) | Insert a user, look it up by a string ID and convert nested book IDs | MongoDB |
+| [`npm run example:pagination`](examples/pagination.js) | Read two pages without duplicate orders and count IDs in a one-millisecond window | MongoDB |
+| [`npm run example:mongoose`](examples/mongoose.js) | Create a UUID reference, populate a manager and serialize a lean result | MongoDB |
+
+The database examples connect to `mongodb://127.0.0.1:27017` by default. They write sample records to the `uuid_examples` database and remove those records on exit. Use a development server. To choose another host, set `MONGODB_URI` before running the command.
+
+```sh
+MONGODB_URI=mongodb://127.0.0.1:27018 npm run example:mongodb
+```
+
+## Insert a document and find it by a string ID
 
 Store the UUID directly. When an ID arrives in a URL, convert it back to the same BSON type before querying. A string and a binary UUID with identical text are different MongoDB keys.
 
@@ -153,6 +189,15 @@ for await (const user of users.find().map(uuid.stringifyIds)) {
 | `uuid.v5(name, namespace)` | The same name and namespace must always produce the same ID, for example during imports. |
 | `uuid.v1()` | You need compatibility with an existing v1 system. |
 
+For repeatable imports, keep the namespace fixed. This example uses the DNS namespace and a domain name. Changing either input produces a different ID.
+
+```js
+const dns = '6ba7b810-9dad-11d1-80b4-00c04fd430c8';
+const catalog = uuid.v5('books.example.org', dns);
+uuid.equals(catalog, uuid.v5('books.example.org', dns)); // true
+uuid.version(catalog); // 5
+```
+
 ## Pagination
 
 Use the last ID from one page as the exclusive cursor for the next. Keep the sort direction consistent.
@@ -214,7 +259,7 @@ const user = await User.findById(id).populate('manager').lean();
 const response = uuid.stringifyIds(user);
 ```
 
-See the [complete Mongoose example](https://github.com/cdimascio/uuid-mongodb/blob/master/examples/mongoose.js) for connection, inserts, population and cleanup.
+See the [complete Mongoose example](examples/mongoose.js) for connection, inserts, population and cleanup.
 
 ## TypeScript
 
@@ -242,10 +287,13 @@ Use a TypeScript module resolver that supports package exports, such as `NodeNex
 
 ## API
 
-All functions are available on `uuid` and as named exports. `UUIDInput` accepts a UUID string in any format below, a native UUID, a 16-byte subtype 4 Binary, or a 16-byte Buffer or Uint8Array.
+The main module exposes these functions on `uuid` and as named exports. [Legacy conversion](#reading-legacy-data) has its own entry point. `UUIDInput` accepts a UUID string in any format below, a native UUID, a 16-byte subtype 4 Binary, or a 16-byte Buffer or Uint8Array.
 
 | Function | Result |
 | --- | --- |
+| `v1()` · `v4()` · `v5(name, namespace)` · `v7()` | [Generate a native UUID](#choosing-a-uuid). A v5 name can be a string or Uint8Array. |
+| `stringifyIds(value)` | A copy with UUIDs converted to text, typed as `StringifyUUIDs<T>`. |
+| `parseIds(value, { paths })` | Convert [selected fields](#nested-documents) to UUIDs, typed as `ParseUUIDs<T, Paths>` for a literal path tuple. |
 | `from(input)` | A native UUID. Invalid input, including an empty string, throws. |
 | `tryParse(value)` | UUID or `null`. |
 | `isValid(value)` | Checks supported shape, byte length and BSON subtype. Accepts all 128-bit values. |
@@ -269,11 +317,48 @@ All functions are available on `uuid` and as named exports. `UUIDInput` accepts 
 | `B` | `{393967e0-8de1-11e8-9eb6-529269fb1459}` |
 | `P` | `(393967e0-8de1-11e8-9eb6-529269fb1459)` |
 
+Use the `UUIDFormat` type for the four styles above. Base64 is explicit because a Base64 string can represent arbitrary binary data.
+
+```js
+const id = uuid.v4();
+const compact = uuid.format(id, 'N');
+const encoded = uuid.toBase64(id);
+uuid.equals(compact, uuid.fromBase64(encoded)); // true
+uuid.toBytes(id).length;                       // 16
+uuid.isNil('00000000-0000-0000-0000-000000000000'); // true
+```
+
 Catch `UUIDError` and check `error.code` for `INVALID_UUID`, `INVALID_FORMAT`, `INVALID_TIMESTAMP` or `INVALID_REPRESENTATION`.
 
 ## Upgrading from v2
 
-**Existing subtype 4 data can stay in place.** Check JSON contracts before deploying. Clients that expect base64 need an explicit conversion.
+**Existing subtype 4 data can stay in place.** The main change is what your application receives. v2 added custom methods to a BSON Binary. v3 returns the driver's native UUID, which is a Binary subclass. Its default JSON representation is a dashed string.
+
+### Feature comparison
+
+| Capability | v2 | v3 |
+| --- | --- | --- |
+| Generate v1 and v4 UUIDs | ✅ | ✅ |
+| Read dashed UUID strings and subtype 4 Binary | ✅ | ✅ |
+| Store standard BSON subtype 4 | ✅ | ✅ |
+| Format as D, N, B or P | ✅ On the instance | ✅ With `uuid.format` |
+| Parse all four text formats and raw bytes | — | ✅ |
+| Base64 JSON output | Default | Explicit with `uuid.toBase64` |
+| Global serialization mode | `MUUID.mode()` | Removed |
+| Native MongoDB UUID instances | — | ✅ |
+| Generate deterministic v5 and time-ordered v7 UUIDs | — | ✅ |
+| Validate, compare and parse without throwing | — | ✅ |
+| Convert nested documents and selected paths | — | ✅ |
+| Extract v7 timestamps and query time ranges | — | ✅ |
+| Build cursor filters for pagination | — | ✅ |
+| Decode Java, C# and Python legacy UUIDs | — | ✅ |
+| Infer TypeScript document transformations | — | ✅ |
+
+### Changes to make before upgrading
+
+1. Use Node.js 22.13+ and install a compatible `mongodb` peer dependency alongside the package.
+2. Replace global mode and custom formatting calls using the table below.
+3. Check API responses, caches and message payloads for consumers that expect Base64. Keep those fields encoded explicitly until both ends agree on the format.
 
 | v2 | v3 |
 | --- | --- |
@@ -283,6 +368,15 @@ Catch `UUIDError` and check `error.code` for `INVALID_UUID`, `INVALID_FORMAT`, `
 | `id.toString('N')` | `uuid.format(id, 'N')`. Native `toString('hex')` also returns compact hex. |
 | `MUUID.from('')` | Throws. Call a generator explicitly for a new ID. |
 | `MUUID` type | Import `type UUID` from `uuid-mongodb` or `mongodb`. |
+
+For example, these two responses use the same database ID. Choose the one your client expects.
+
+```js
+const id = uuid.from('393967e0-8de1-11e8-9eb6-529269fb1459');
+const existingClient = { id: uuid.toBase64(id) };
+const newClient = { id: id.toString() };
+uuid.equals(uuid.fromBase64(existingClient.id), newClient.id); // true
+```
 
 ### Reading legacy data
 
@@ -297,7 +391,9 @@ inspect(document.ownerId); // e.g. { kind: 'legacy', subtype: 3, length: 16 }
 const ownerId = convert(document.ownerId, { from: 'csharpLegacy' });
 ```
 
-`convert` accepts `javaLegacy`, `csharpLegacy` or `pythonLegacy` for subtype 3, `base64` for encoded strings, and `standard` for normal UUID inputs. It returns a new subtype 4 UUID and performs no writes. MongoDB `_id` values are immutable. Plan a copy and reference migration if the primary key itself must change.
+`inspect(value).kind` reports `standard`, `legacy`, `string`, `bytes`, `base64` or `invalid`. Binary inputs also report their subtype and length.
+
+`convert` accepts `javaLegacy`, `csharpLegacy` or `pythonLegacy` for subtype 3, `base64` for encoded strings, and `standard` for normal UUID inputs. The migration module exports these choices as the TypeScript type `Representation`. The only supported target is `standard`. Conversion returns a new subtype 4 UUID and performs no writes. MongoDB `_id` values are immutable. Plan a copy and reference migration if the primary key itself must change.
 
 ## Development
 
@@ -309,7 +405,7 @@ npm run coverage
 
 CI requires 95% line and function coverage and 90% branch coverage across the compiled library. Run `npm run benchmark` to compare local generation rates, BSON size and serialization rates for ObjectIds, UUIDs and strings. This microbenchmark excludes database and network operations.
 
-To include integration tests, set `MONGODB_URI` to a disposable MongoDB instance. The tests create and drop a uniquely named collection in `uuid_examples`. After building, run `node examples/mongodb.js` or `node examples/mongoose.js`. Both examples default to localhost and clean up their sample records.
+To include integration tests, set `MONGODB_URI` to a disposable MongoDB instance. The tests create and drop a uniquely named collection in `uuid_examples`. CI also runs [all five examples](#try-the-examples) for every Node.js and driver combination.
 
 Inspired by [mongo-uuid](https://github.com/srcagency/mongo-uuid).
 
