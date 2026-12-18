@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/uuid-mongodb-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./assets/uuid-mongodb-lr-logo.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cdimascio/uuid-mongodb/master/assets/uuid-mongodb-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/cdimascio/uuid-mongodb/master/assets/uuid-mongodb-lr-logo.png">
     <img src="https://raw.githubusercontent.com/cdimascio/uuid-mongodb/master/assets/uuid-mongodb-lr-logo.png" width="340" alt="uuid-mongodb">
   </picture>
 </p>
@@ -45,7 +45,7 @@ uuid.equals(id, filter._id);          // true
 uuid.timestamp(id);                  // Date encoded in the ID
 ```
 
-> **v3 preview** · [Try the examples](#try-the-examples) from this branch before v3 is published. The npm badge tracks the published release.
+> **Upgrading from v2?** [Check the changes to JSON output, formatting and runtime requirements](#upgrading-from-v2). Existing subtype 4 data can stay in place.
 
 ## When to use uuid-mongodb
 
@@ -67,7 +67,7 @@ If you just need random IDs, MongoDB's [native UUID class](https://www.mongodb.c
 
 ## Quick start
 
-After the v3 release, install the package alongside your MongoDB driver.
+Install the package alongside your MongoDB driver.
 
 ```sh
 npm install uuid-mongodb@3 mongodb
@@ -77,13 +77,11 @@ Requires Node.js 22.13+ and `mongodb` 6.9+ in the 6.x line or 7.x. CommonJS work
 
 ## Try the examples
 
-**No database required for the first two examples.** From a fresh checkout of the v3 branch, install the development dependencies and run the first example.
+**No database required for the first two examples.** From a fresh checkout, install the development dependencies and run the first example.
 
 ```sh
 git clone https://github.com/cdimascio/uuid-mongodb.git
 cd uuid-mongodb
-# Before v3 merges, switch to the preview branch
-git switch codex/uuid-mongodb-v3
 npm ci
 npm run example
 ```
@@ -92,11 +90,11 @@ Look for `"storedType": "UUID"` in the output. The example turns a compact book 
 
 | Command | What you'll see | Server |
 | --- | --- | --- |
-| [`npm run example`](examples/quick-start.js) | UUIDv7 timestamps, deterministic v5 IDs, four text formats and nested JSON | None |
-| [`npm run example:migration`](examples/migration.js) | Three different legacy byte orders decoded to the same UUID | None |
-| [`npm run example:mongodb`](examples/mongodb.js) | Insert a user, look it up by a string ID and convert nested book IDs | MongoDB |
-| [`npm run example:pagination`](examples/pagination.js) | Read two pages without duplicate orders and count IDs in a one-millisecond window | MongoDB |
-| [`npm run example:mongoose`](examples/mongoose.js) | Create a UUID reference, populate a manager and serialize a lean result | MongoDB |
+| [`npm run example`](https://github.com/cdimascio/uuid-mongodb/blob/master/examples/quick-start.js) | UUIDv7 timestamps, deterministic v5 IDs, four text formats and nested JSON | None |
+| [`npm run example:migration`](https://github.com/cdimascio/uuid-mongodb/blob/master/examples/migration.js) | Three different legacy byte orders decoded to the same UUID | None |
+| [`npm run example:mongodb`](https://github.com/cdimascio/uuid-mongodb/blob/master/examples/mongodb.js) | Insert a user, look it up by a string ID and convert nested book IDs | MongoDB |
+| [`npm run example:pagination`](https://github.com/cdimascio/uuid-mongodb/blob/master/examples/pagination.js) | Read two pages without duplicate orders and count IDs in a one-millisecond window | MongoDB |
+| [`npm run example:mongoose`](https://github.com/cdimascio/uuid-mongodb/blob/master/examples/mongoose.js) | Create a UUID reference, populate a manager and serialize a lean result | MongoDB |
 
 The database examples connect to `mongodb://127.0.0.1:27017` by default. They write sample records to the `uuid_examples` database and remove those records on exit. Use a development server. To choose another host, set `MONGODB_URI` before running the command.
 
@@ -259,7 +257,7 @@ const user = await User.findById(id).populate('manager').lean();
 const response = uuid.stringifyIds(user);
 ```
 
-See the [complete Mongoose example](examples/mongoose.js) for connection, inserts, population and cleanup.
+See the [complete Mongoose example](https://github.com/cdimascio/uuid-mongodb/blob/master/examples/mongoose.js) for connection, inserts, population and cleanup.
 
 ## TypeScript
 

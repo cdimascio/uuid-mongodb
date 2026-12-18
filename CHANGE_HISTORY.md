@@ -1,4 +1,4 @@
-## 3.0.0 (unreleased)
+## 3.0.0 (2026-12-18)
 
 - Return native MongoDB UUIDs. JSON now uses dashed strings by default. Replace global mode and custom toString formats with explicit helpers.
 - Generate v7 and v5 UUIDs, query time ranges, and paginate using native keys.
