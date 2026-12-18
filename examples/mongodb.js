@@ -15,7 +15,7 @@ try {
   const result = uuid.stringifyIds(user);
   assert.equal(result._id, id.toString());
   assert.equal(typeof result.books[0].id, 'string');
-  console.log(result);
+  process.stdout.write(JSON.stringify(result, null, 2) + '\n');
 } finally {
   try {
     await users.deleteOne({ _id: id });

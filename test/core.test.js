@@ -49,10 +49,12 @@ test('all formats round trip, including uppercase', () => {
 });
 
 test('parsing never generates IDs or accepts bad sizes or subtypes', () => {
+  assert.throws(() => uuid.from(), UUIDError);
+  assert.equal(uuid.tryParse(), null);
+  assert.equal(uuid.isValid(), false);
   for (const value of [
     '',
     null,
-    undefined,
     1,
     {},
     'bad',
@@ -80,14 +82,15 @@ test('copies bytes, including views and allocated binary capacity', () => {
   view.fill(0);
   uuid.toBytes(copy).fill(0);
   assert(uuid.equals(copy, id));
-  const large = new Binary(undefined, 4);
+  const large = new Binary(null, Binary.SUBTYPE_UUID);
   large.write(bytes, 0);
   assert(uuid.equals(large, id));
   const encoded = bytes.toString('base64');
   assert.equal(uuid.toBase64(id), encoded);
   assert(uuid.equals(uuid.fromBase64(encoded), id));
-  for (const invalid of [encoded + '!', encoded.slice(0, -2), 'A'.repeat(24)])
+  for (const invalid of [encoded + '!', encoded.slice(0, -2), 'A'.repeat(24)]) {
     assert.throws(() => uuid.fromBase64(invalid), UUIDError);
+  }
 });
 
 test('JSON is stable regardless of property name and BSON round trips', () => {
@@ -110,8 +113,9 @@ test('v7 bounds are inclusive at the start and exclusive at the end', () => {
   assert(Buffer.compare(generated.buffer, end.buffer) < 0);
   assert.deepEqual(uuid.between(start, end), { $gte: start, $lt: end });
   assert.throws(() => uuid.timestamp(id), UUIDError);
-  for (const invalid of [-1, 2 ** 48, NaN, 1.5, new Date(NaN)])
+  for (const invalid of [-1, 2 ** 48, NaN, 1.5, new Date(NaN)]) {
     assert.throws(() => uuid.v7Min(invalid), { code: 'INVALID_TIMESTAMP' });
+  }
 });
 
 test('deep mapping preserves other types, aliases and source documents', () => {
@@ -131,7 +135,10 @@ test('deep mapping preserves other types, aliases and source documents', () => {
   assert.equal(result.books[0].id, text);
   assert.equal(result.books[0], result.books[1]);
   assert.equal(book.id, binary);
-  values.forEach((v, i) => assert.equal(result.values[i], v));
+  assert.deepEqual(result.values, values);
+  for (const value of values) {
+    assert(result.values.includes(value));
+  }
   const input = { ...result, label: text, optional: null };
   const parsed = uuid.parseIds(input, {
     paths: ['_id', 'books.*.id', 'optional', 'missing'],
@@ -177,8 +184,9 @@ test('arbitrary 128-bit values survive bytes, text, base64 and BSON', () => {
 
 test('v5 accepts bytes and Unicode and rejects invalid names', () => {
   assert(uuid.equals(uuid.v5('🌍', id), uuid.v5(Buffer.from('🌍'), id)));
-  for (const input of [null, [], {}, 1, '\ud800'])
+  for (const input of [null, [], {}, 1, '\ud800']) {
     assert.throws(() => uuid.v5(input, id), UUIDError);
+  }
 });
 
 test('malformed native binary storage is never formatted as a UUID', () => {
@@ -197,8 +205,9 @@ test('migration rejects unsupported targets, types and ambiguous byte order', ()
     null,
     '?',
     {},
-  ])
+  ]) {
     assert.equal(inspect(input).kind, 'invalid');
+  }
   assert.equal(inspect(text).kind, 'string');
   assert.equal(inspect(bytes).kind, 'bytes');
   assert(uuid.equals(convert(bytes, { from: 'standard' }), id));
@@ -248,8 +257,7 @@ test('filters reject bad IDs and preserve exclusive cursor bounds', () => {
 test('handles binary values from a separate BSON implementation', () => {
   const foreign = {
     _bsontype: 'Binary',
-    sub_type: 4,
-    buffer: bytes,
+    ...binary,
     length: () => 16,
   };
   assert.equal(uuid.stringifyIds(foreign), text);

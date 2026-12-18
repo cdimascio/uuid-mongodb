@@ -13,12 +13,12 @@ test(
       .collection('page_' + uuid.v4());
     try {
       const ids = [1, 2, 3, 4].map(uuid.v7Min);
-      await collection.insertMany(ids.map((_id) => ({ _id })));
-      const find = (filter) =>
+      await collection.insertMany(ids.map(_id => ({ _id })));
+      const find = filter =>
         collection
           .find({ _id: filter })
           .sort({ _id: 1 })
-          .map((doc) => doc._id.toString())
+          .map(doc => doc._id.toString())
           .toArray();
       assert.deepEqual(
         await find(uuid.after(ids[1].toString())),

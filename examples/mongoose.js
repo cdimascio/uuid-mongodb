@@ -22,7 +22,7 @@ try {
   const doc = uuid.stringifyIds(result);
   assert.equal(doc.manager.name, 'Mary');
   assert.equal(doc.manager._id, manager._id.toString());
-  console.log(doc);
+  process.stdout.write(JSON.stringify(doc, null, 2) + '\n');
 } finally {
   try {
     await User.deleteMany({ _id: { $in: [user._id, manager._id] } });

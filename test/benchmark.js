@@ -1,3 +1,4 @@
+import { table, log } from 'node:console';
 import { BSON, ObjectId, UUID } from 'mongodb';
 import { uuid } from 'uuid-mongodb';
 
@@ -10,7 +11,7 @@ function measure(task) {
   return Math.round((count * 1000) / (performance.now() - start));
 }
 
-console.table(
+table(
   [
     ['Native UUID', () => new UUID()],
     ['UUIDv4', uuid.v4],
@@ -31,7 +32,7 @@ const doc = {
   _id: id,
   books: Array.from({ length: 20 }, () => ({ id: uuid.v4() })),
 };
-console.log(
+log(
   'Nested documents/s (21 UUIDs each)',
   measure(() => uuid.stringifyIds(doc))
 );
